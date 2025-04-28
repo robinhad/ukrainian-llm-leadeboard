@@ -9,6 +9,7 @@ task:
   #- xstorycloze_es
   - xlsum_uk
   - squad_uk
+  - global_mmlu_full_uk
   #- paws_es_spanish_bench
   #- mgsm_direct_es_spanish_bench
   #- flores_es
