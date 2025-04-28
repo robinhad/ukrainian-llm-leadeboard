@@ -1,19 +1,10 @@
 group: ukrainian_bench
 task:
-  #- belebele_spa_Latn
-  #- copa_es
-  #- escola
-  #- openbookqa_es
-  #- wnli_es
-  #- xnli_es_spanish_bench
-  #- xstorycloze_es
+  - belebele_ukr_Cyrl
   - xlsum_uk
   - squad_uk
   - global_mmlu_full_uk
-  #- paws_es_spanish_bench
-  #- mgsm_direct_es_spanish_bench
-  #- flores_es
-  #- phrases_es
-  #- cocoteros_es
+  - flores_uk
+  - long_flores_uk
 metadata:
   version: 1.0
