@@ -174,4 +174,4 @@ cython_debug/
 .pypirc
 
 tasks_ref
-eval-results
+eval-results*/
