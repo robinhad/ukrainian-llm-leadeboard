@@ -17,7 +17,7 @@ VLLM_WORKER_MULTIPROC_METHOD=spawn lm_eval --model vllm --model_args pretrained=
 
 VLLM_WORKER_MULTIPROC_METHOD=spawn lm_eval --model vllm --model_args pretrained=google/gemma-3-4b-it,tensor_parallel_size=2,gpu_memory_utilization=0.8,max_model_len=8000 --tasks ukrainian_bench --batch_size auto --output_path ./eval-results --log_samples --include_path ./tasks 
 
-VLLM_WORKER_MULTIPROC_METHOD=spawn lm_eval --model vllm --model_args pretrained=google/gemma-3-12b-it,tensor_parallel_size=2,gpu_memory_utilization=0.8,max_model_len=8000 --tasks ukrainian_bench --batch_size auto --output_path ./eval-results --log_samples --include_path ./tasks 
+VLLM_WORKER_MULTIPROC_METHOD=spawn lm_eval --model vllm --model_args pretrained=google/gemma-3-12b-it,tensor_parallel_size=2,gpu_memory_utilization=0.7,max_model_len=8000 --tasks ukrainian_bench --batch_size auto --output_path ./eval-results --log_samples --include_path ./tasks 
 
 
 VLLM_WORKER_MULTIPROC_METHOD=spawn lm_eval --model vllm --model_args pretrained=google/gemma-3-27b-it,tensor_parallel_size=2,gpu_memory_utilization=0.7,max_model_len=8000 --tasks ukrainian_bench --batch_size auto --output_path ./eval-results --log_samples --include_path ./tasks 
@@ -45,7 +45,7 @@ VLLM_WORKER_MULTIPROC_METHOD=spawn lm_eval --model vllm --model_args pretrained=
 
 VLLM_WORKER_MULTIPROC_METHOD=spawn lm_eval --model vllm --model_args pretrained=Qwen/Qwen3-14B,tensor_parallel_size=2,gpu_memory_utilization=0.8,max_model_len=8000 --tasks ukrainian_bench --batch_size auto --output_path ./eval-results --log_samples --include_path ./tasks 
 
-VLLM_WORKER_MULTIPROC_METHOD=spawn lm_eval --model vllm --model_args pretrained=utter-project/EuroLLM-9B-Instruct,tensor_parallel_size=2,gpu_memory_utilization=0.8,max_model_len=8000 --tasks ukrainian_bench --batch_size auto --output_path ./eval-results --log_samples --include_path ./tasks 
+VLLM_WORKER_MULTIPROC_METHOD=spawn lm_eval --model vllm --model_args pretrained=utter-project/EuroLLM-9B-Instruct,tensor_parallel_size=2,gpu_memory_utilization=0.8 --tasks ukrainian_bench --batch_size auto --output_path ./eval-results --log_samples --include_path ./tasks 
 
 
 
