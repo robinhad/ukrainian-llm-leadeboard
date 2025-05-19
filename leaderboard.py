@@ -93,7 +93,15 @@ def load_results(results_dir: str = "eval-results") -> List[Dict[str, Any]]:
             with open(file_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
 
-            model_name = data.get("model_name", extract_model_name(file_path))
+            # model_name = data.get("model_name", extract_model_name(file_path))
+            parent_folder = os.path.basename(
+                os.path.dirname(os.path.dirname(file_path))
+            )
+            model_name = data.get(
+                "model_name",
+                extract_model_name(file_path),
+            )
+            model_name = os.path.join(parent_folder, model_name)
 
             # Extract relevant metrics
             model_results = {"model_name": model_name}
@@ -119,6 +127,7 @@ def load_results(results_dir: str = "eval-results") -> List[Dict[str, Any]]:
             all_results.append(model_results)
 
         except Exception as e:
+            raise e
             print(f"Error loading {file_path}: {e}")
 
     return all_results
@@ -303,9 +312,12 @@ def create_radar_chart(df: pd.DataFrame, models: List[str]) -> Optional[plt.Figu
         ax.fill(angles, values, alpha=0.1)
 
     # Add legend
-    plt.legend(loc="upper right")  # , bbox_to_anchor=(0.1, 0.1))
+    plt.legend(loc="lower left", bbox_to_anchor=(0.1, 0.1))
 
     plt.title("Model Comparison Across All Metrics", size=11, y=1.1)
+
+    # save to svg
+    plt.savefig("radar_chart.pdf", format="pdf")
 
     return fig
 
