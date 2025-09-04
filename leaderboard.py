@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import gradio as gr
 from typing import Dict, List, Any, Tuple, Optional
+import argparse
 
 # Define the key benchmarks to track from the JSON results file
 MAIN_BENCHMARKS = {
@@ -16,6 +17,18 @@ MAIN_BENCHMARKS = {
     "long_flores_uk": {"metric": "bleu", "name": "Long FLORES Ukrainian"},
     "squad_uk": {"metric": "f1", "name": "SQuAD Ukrainian"},
     "xlsum_uk": {"metric": "bleu", "name": "XLSum Ukrainian"},
+    "arc_easy_uk": {"metric": "acc_norm", "name": "ARC-Easy (uk)"},
+    "arc_challenge_uk": {"metric": "acc_norm", "name": "ARC-Challenge (uk)"},
+    "triviaqa_uk": {"metric": "exact_match", "name": "TriviaQA (uk)"},
+    "zno_uk_geography": {"metric": "exact", "name": "ZNO Geography (uk)"},
+    "zno_uk_history": {"metric": "exact", "name": "ZNO History (uk)"},
+    "zno_uk_language_and_literature": {"metric": "exact", "name": "ZNO Lang & Lit (uk)"},
+    "zno_uk_math": {"metric": "exact", "name": "ZNO Math (uk)"},
+    "zno_average": {"metric": "zno_average", "name": "ZNO Average"},
+    "gsm8k_uk": {"metric": "exact_match", "name": "GSM8K (uk)"},
+    "winogrande_uk": {"metric": "acc", "name": "Winogrande (uk)"},
+    "hellaswag_uk": {"metric": "acc_norm", "name": "HellaSwag (uk)"},
+    "ifeval_uk": {"metric": "prompt_level_strict_acc", "name": "IfEval (uk)"}
 }
 
 # MMLU Category benchmarks
@@ -57,12 +70,13 @@ LONG_FLORES_BENCHMARKS = {
     "long_flores_cs-uk": {"metric": "bleu", "name": "Long FLORES CS→UK"},
 }
 
+
 # Combine all benchmarks for detailed view
 ALL_BENCHMARKS = {
     **MAIN_BENCHMARKS,
     **MMLU_BENCHMARKS,
     **FLORES_BENCHMARKS,
-    **LONG_FLORES_BENCHMARKS,
+    **LONG_FLORES_BENCHMARKS
 }
 
 
@@ -124,6 +138,13 @@ def load_results(results_dir: str = "eval-results") -> List[Dict[str, Any]]:
                         elif metric in result:
                             model_results[metric] = result[metric]
 
+            # Calculate ZNO average if all ZNO benchmarks are available
+            zno_benchmarks = [b for b in model_results.keys() if b.startswith("zno_uk_")]
+            if len(zno_benchmarks) >= 2:  # We expect at least 2 ZNO benchmarks
+                zno_values = [model_results[b] for b in zno_benchmarks if isinstance(model_results[b], (int, float))]
+                if zno_values:
+                    model_results["zno_average"] = sum(zno_values) / len(zno_values)
+
             all_results.append(model_results)
 
         except Exception as e:
@@ -172,6 +193,7 @@ def create_dataframe(
                     col.startswith("MMLU")
                     or col == "Belebele Ukrainian"
                     or col == "SQuAD Ukrainian"
+                    or col == "ZNO Average"
                 ) and result_df[col].mean() < 1:
                     result_df[col] = (result_df[col] * 100).round(2)
                 else:
@@ -322,10 +344,10 @@ def create_radar_chart(df: pd.DataFrame, models: List[str]) -> Optional[plt.Figu
     return fig
 
 
-def create_leaderboard_app():
+def create_leaderboard_app(args):
     """Create the Gradio app for the Ukrainian language evaluation leaderboard."""
     # Load all results
-    results = load_results("/media/robinhad/Big Data/evals/")
+    results = load_results(args.results_dir)
 
     # Create initial dataframes
     main_df = create_dataframe(results, MAIN_BENCHMARKS)
@@ -709,5 +731,12 @@ def create_leaderboard_app():
 
 # Run the app when the script is executed
 if __name__ == "__main__":
-    app = create_leaderboard_app()
+    parser = argparse.ArgumentParser(description="Ukrainian Language Evaluation Leaderboard")
+    #error: the following arguments are required: results_dir
+
+    parser.add_argument(
+        "--results_dir", type=str, default="./eval-results", help="Directory containing evaluation results")
+    args = parser.parse_args()
+
+    app = create_leaderboard_app(args)
     app.launch()
