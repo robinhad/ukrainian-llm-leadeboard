@@ -453,6 +453,7 @@ def create_leaderboard_app(args):
                 main_table = gr.Dataframe(
                     value=main_df.sort_values("Average Rank", ascending=True),
                     interactive=False,
+                    max_height=1500,
                     pinned_columns=1,  # Pin the first column (Model names)
                 )
 
@@ -505,6 +506,7 @@ def create_leaderboard_app(args):
                 detailed_table = gr.Dataframe(
                     value=detailed_df.sort_values("Average Rank", ascending=True),
                     interactive=False,
+                    max_height=1500,
                     pinned_columns=1,  # Pin the first column (Model names)
                 )
 
@@ -546,6 +548,7 @@ def create_leaderboard_app(args):
 
                 with gr.Row():
                     comparison_table = gr.Dataframe(
+                        max_height=1500,
                         label="Detailed Comparison",
                         pinned_columns=1,  # Pin the first column (Model names)
                     )
