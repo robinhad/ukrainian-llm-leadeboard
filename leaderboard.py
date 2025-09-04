@@ -102,12 +102,14 @@ def load_results(results_dir: str = "eval-results") -> List[Dict[str, Any]]:
         # Create a sample result for demonstration if no files found
         return [{"model_name": "No models found - Add files to eval-results directory"}]
 
+    # Group files by model name and select the best one for each model
+    model_files = {}
     for file_path in result_files:
         try:
             with open(file_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
 
-            # model_name = data.get("model_name", extract_model_name(file_path))
+            # Extract model name
             parent_folder = os.path.basename(
                 os.path.dirname(os.path.dirname(file_path))
             )
@@ -117,13 +119,46 @@ def load_results(results_dir: str = "eval-results") -> List[Dict[str, Any]]:
             )
             model_name = os.path.join(parent_folder, model_name)
 
+            # Count how many of our target benchmarks are available in this file
+            available_benchmarks = 0
+            if "results" in data:
+                for benchmark in MAIN_BENCHMARKS.keys():
+                    if benchmark in data["results"]:
+                        available_benchmarks += 1
+
+            # Store file info with modification time and benchmark count
+            file_mtime = os.path.getmtime(file_path)
+            
+            # Select file based on: 1) Most benchmarks available, 2) Latest if tied
+            should_select = False
+            if model_name not in model_files:
+                should_select = True
+            elif available_benchmarks > model_files[model_name]['benchmark_count']:
+                should_select = True
+            elif (available_benchmarks == model_files[model_name]['benchmark_count'] and 
+                  file_mtime > model_files[model_name]['mtime']):
+                should_select = True
+            
+            if should_select:
+                model_files[model_name] = {
+                    'file_path': file_path,
+                    'mtime': file_mtime,
+                    'data': data,
+                    'benchmark_count': available_benchmarks
+                }
+                print(f"Selected file for {model_name}: {os.path.basename(file_path)} ({available_benchmarks} benchmarks)")
+
+        except Exception as e:
+            print(f"Error loading {file_path}: {e}")
+            continue
+
+    # Process only the latest file for each model
+    for model_name, file_info in model_files.items():
+        try:
+            data = file_info['data']
+            
             # Extract relevant metrics
             model_results = {"model_name": model_name}
-
-            model_in_results = any([model_name == k["model_name"] for k in all_results])
-            if model_in_results:
-                print(f"Duplicate model name found: {model_name}. Skipping.")
-                continue
 
             # Process all benchmark categories
             for benchmark_dict in [ALL_BENCHMARKS]:
@@ -148,8 +183,8 @@ def load_results(results_dir: str = "eval-results") -> List[Dict[str, Any]]:
             all_results.append(model_results)
 
         except Exception as e:
-            raise e
-            print(f"Error loading {file_path}: {e}")
+            print(f"Error processing {model_name}: {e}")
+            continue
 
     return all_results
 
