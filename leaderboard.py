@@ -422,6 +422,9 @@ def create_leaderboard_app(args):
         gr.Markdown(
             "This leaderboard shows evaluation results for language models on Ukrainian language benchmarks."
         )
+        gr.Markdown(
+            "💡 **Tip**: The model names column is pinned to the left for easy comparison when scrolling through many columns."
+        )
 
         with gr.Tabs():
             # Main leaderboard tab
@@ -450,6 +453,7 @@ def create_leaderboard_app(args):
                 main_table = gr.Dataframe(
                     value=main_df.sort_values("Average Rank", ascending=True),
                     interactive=False,
+                    pinned_columns=1,  # Pin the first column (Model names)
                 )
 
                 gr.Markdown(
@@ -501,6 +505,7 @@ def create_leaderboard_app(args):
                 detailed_table = gr.Dataframe(
                     value=detailed_df.sort_values("Average Rank", ascending=True),
                     interactive=False,
+                    pinned_columns=1,  # Pin the first column (Model names)
                 )
 
                 gr.Markdown(
@@ -540,7 +545,10 @@ def create_leaderboard_app(args):
                     comparison_chart = gr.Plot(label="Model Comparison Radar Chart")
 
                 with gr.Row():
-                    comparison_table = gr.Dataframe(label="Detailed Comparison")
+                    comparison_table = gr.Dataframe(
+                        label="Detailed Comparison",
+                        pinned_columns=1,  # Pin the first column (Model names)
+                    )
 
             # Visualization tab
             with gr.TabItem("Visualizations"):
